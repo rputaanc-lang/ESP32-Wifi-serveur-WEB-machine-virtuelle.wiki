@@ -107,19 +107,81 @@ si un son est entendu c'est qu'il fonctionne
 l'avantage principale de l'ESP32 est son Wifi intégrer 
 il peut donc communiquer a distance
 programme 
-#include <WiFi.h>
-#include <WebServer.h>
-#include <HTTPClient.h>
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-const char* ssid = "Nom_WIFI";    // à modifier
-const char* password = "Password"; // à modifier aussi
-const char* serverName = "http://IP du SERVEUR/btsciel/data.php";
+$file = __DIR__ . "/valeur.txt";
 
-cela envoyé sur le site les valeur de l'ESP32
+// Si c'est une requête POST, on enregistre la valeur
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['valeur'])) {
+        $valeur = $_POST['valeur'];
+        $result = file_put_contents($file, $valeur);
+        if ($result === false) {
+            echo "Erreur écriture fichier";
+        } else {
+            echo "Valeur enregistrée : " . $valeur;
+        }
+    } else {
+        echo "POST reçu mais pas de valeur";
+    }
+    exit; // On arrête ici pour ne pas afficher le GET aussi
+}
+
+// Si c'est une requête GET, on lit et affiche la dernière valeur
+if (file_exists($file)) {
+    $valeur = file_get_contents($file);
+    echo "Dernière valeur reçue : " . htmlspecialchars($valeur);
+} else {
+    echo "Aucune valeur reçue pour l'instant.";
+}
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Valeur Arduino</title>
+    <!-- Rafraîchissement automatique toutes les 5 secondes -->
+    <meta http-equiv="refresh" content="5">
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        .valeur { font-size: 2em; color: #007BFF; }
+    </style>
+</head>
+<body>
+    <h1>Dernière valeur reçue de l'Arduino</h1>
+    <div class="valeur"><?php echo $valeurAffiche; ?></div>
+    <p>La page se rafraîchit automatiquement toutes les 5 secondes.</p>
+    <button onclick="fetch('http://IP ESP32/led')">
+    Allumer Led
+    </button>
+
+    <button onclick="fetch('http://IP ESP32/son')">
+     Allumer Buzzer
+    </button>
+
+</body>
+</html>
+
+cela envoyé sur le site les valeur de l'ESP32 il y aura aussi deux bouton "Allumer LED" ou "Allumer le Buzzer"
 
 🔟 Programme final combiné
 Le programme va allumer la LED et active le buzzer une fois que le serveur va recevoir la 
 donnée 
-il faudra appuyé sur les boutton "Allumer LED" ou "Allumer le Buzzer"
+il faudra appuyé sur les boutons "Allumer LED" ou "Allumer le Buzzer".
+
+1️⃣1️⃣ Fonctionnement complet du système
+
+Voici ce qui se passe réellement :
+
+1. * L’ESP32 démarre.
+2. * Il rejoint le WiFi.
+3. * Il allume la LED et le buzzer.
+4. * Il envoie une donnée.
+5. * Ubuntu reçoit l’information.
+6. * PHP l’enregistre.
+7. * Le site web affiche la valeur
 
 
