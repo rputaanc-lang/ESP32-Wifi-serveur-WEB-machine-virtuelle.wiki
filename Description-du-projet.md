@@ -106,4 +106,20 @@ si un son est entendu c'est qu'il fonctionne
 
 l'avantage principale de l'ESP32 est son Wifi intégrer 
 il peut donc communiquer a distance
+programme 
+#include <WiFi.h>
+#include <WebServer.h>
+#include <HTTPClient.h>
+
+const char* ssid = "Nom_WIFI";    // à modifier
+const char* password = "Password"; // à modifier aussi
+const char* serverName = "http://IP du SERVEUR/btsciel/data.php";
+
+cela envoyé sur le site les valeur de l'ESP32
+
+🔟 Programme final combiné
+Le programme va allumer la LED et active le buzzer une fois que le serveur va recevoir la 
+donnée 
+il faudra appuyé sur les boutton "Allumer LED" ou "Allumer le Buzzer"
+
 
